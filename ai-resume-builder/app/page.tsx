@@ -7,7 +7,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-slate-900 text-white flex flex-col">
       {/* Nav */}
       <nav className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-        <span className="text-indigo-400 font-bold text-xl tracking-tight">✦ ResumeAI</span>
+        <span className="text-indigo-400 font-bold text-xl tracking-tight">✦ OrbitResume</span>
         <Link
           href="/builder"
           className="text-sm text-slate-300 hover:text-white border border-slate-700 hover:border-slate-500 px-4 py-2 rounded-lg transition"

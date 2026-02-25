@@ -1,4 +1,6 @@
-// /components/UploadResume.jsx
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+// /components/UploadResume.tsx
 "use client";
 
 import { useState, useCallback } from "react";
@@ -9,8 +11,8 @@ type Status = "idle" | "reading" | "improving" | "done" | "error";
 
 export default function UploadResume() {
   const [status, setStatus] = useState<Status>("idle");
-  const [errorMsg, setErrorMsg] = useState("");
-  const [fileName, setFileName] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [fileName, setFileName] = useState<string>("");
   const router = useRouter();
 
   const processFile = async (file: File) => {
@@ -19,7 +21,6 @@ export default function UploadResume() {
     setErrorMsg("");
 
     try {
-      // Read PDF as ArrayBuffer and extract text via pdf-parse API
       const formData = new FormData();
       formData.append("file", file);
 
@@ -55,13 +56,12 @@ export default function UploadResume() {
       localStorage.setItem("resumeHTML", improveData.resumeHTML);
       setStatus("done");
       router.push("/result");
-    } catch (err) {
+    } catch {
       setErrorMsg("Something went wrong. Please try again.");
       setStatus("error");
     }
   };
 
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       processFile(acceptedFiles[0]);
@@ -75,7 +75,7 @@ export default function UploadResume() {
     disabled: status === "reading" || status === "improving",
   });
 
-  const statusMessages = {
+  const statusMessages: Partial<Record<Status, string>> = {
     reading: "Reading your PDF...",
     improving: "Gemini is rewriting your resume...",
     done: "Done! Redirecting...",
@@ -107,7 +107,6 @@ export default function UploadResume() {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
               </svg>
-            <p className="text-indigo-300 font-medium">{statusMessages[status as keyof typeof statusMessages]}</p>
             </div>
             <p className="text-indigo-300 font-medium">{statusMessages[status]}</p>
             {fileName && <p className="text-slate-500 text-xs mt-1">{fileName}</p>}

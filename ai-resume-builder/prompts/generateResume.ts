@@ -1,5 +1,3 @@
-// /prompts/generateResume.js
-
 interface ResumePromptParams {
   name: string;
   email?: string;
@@ -12,17 +10,15 @@ interface ResumePromptParams {
 }
 
 export function generateResumePrompt({
-  name,
-  email,
-  phone,
-  location,
-  summary,
-  experience,
-  education,
-  skills,
+  name, email, phone, location, summary, experience, education, skills,
 }: ResumePromptParams) {
   return `
-You are an expert professional resume writer with 15+ years of experience helping candidates land jobs at top companies. Your task is to generate a complete, polished, ATS-optimized resume in clean HTML format.
+You are an expert professional resume writer with 15+ years of experience helping candidates land jobs at top companies.
+
+CRITICAL OUTPUT RULE — READ THIS FIRST:
+You must output PLAIN TEXT ONLY. No HTML tags. No CSS. No markdown. No code fences. No backticks.
+Do NOT use <div>, <p>, <h1>, <ul>, <li>, <br>, or ANY HTML tag whatsoever.
+Start your response directly with the candidate's full name. Nothing before it.
 
 CANDIDATE INFORMATION:
 - Full Name: ${name}
@@ -34,19 +30,34 @@ CANDIDATE INFORMATION:
 - Education: ${education || "Not provided"}
 - Skills: ${skills || "Not provided"}
 
-INSTRUCTIONS:
-1. Write a compelling 3-4 sentence professional summary that highlights the candidate's value proposition.
-2. Rewrite work experience bullets using strong action verbs and quantify achievements where possible (add plausible metrics if not given).
-3. Format education cleanly with degree, institution, and year.
-4. Organize skills into logical categories (e.g., Languages, Frameworks, Tools).
-5. Keep the tone professional, confident, and concise.
-6. The output must be a SINGLE self-contained HTML block using only inline styles — no external CSS, no <html>, <head>, or <body> tags.
-7. Use a clean, modern single-column layout. Font: Georgia or 'Times New Roman' for headings, Arial for body. Max-width 800px, centered.
-8. Section order: Header (name + contact) → Summary → Experience → Education → Skills
-9. DO NOT include any explanation, markdown, or text outside the HTML block.
-10. DO NOT use Tailwind or any CSS framework classes — only inline styles.
+WRITING INSTRUCTIONS:
+1. Write a compelling 2-3 sentence professional summary highlighting the candidate's value.
+2. Rewrite work experience bullets using strong action verbs (Led, Built, Delivered, Optimized, Designed).
+3. Quantify achievements wherever possible — add plausible metrics if none given.
+4. Format education cleanly with degree, institution, and year.
+5. Organize skills into logical categories.
 
-OUTPUT FORMAT:
-Return ONLY the raw HTML div block, starting with <div and ending with </div>. Nothing else.
+OUTPUT FORMAT (follow exactly, plain text only):
+[FULL NAME]
+[Email] | [Phone] | [Location]
+
+PROFESSIONAL SUMMARY
+---
+2-3 sentence summary here.
+
+EXPERIENCE
+---
+[Job Title] — [Company] | [Start Date] – [End Date]
+- Bullet point starting with action verb
+- Bullet point starting with action verb
+
+EDUCATION
+---
+[Degree] — [Institution] | [Year]
+
+SKILLS
+---
+[Category]: skill1, skill2, skill3
+[Category]: skill1, skill2, skill3
 `.trim();
 }

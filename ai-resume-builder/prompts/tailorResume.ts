@@ -1,30 +1,46 @@
-// /prompts/tailorResume.ts
-
-export function tailorResumePrompt(resumeHTML: string, jobDescription: string): string {
+export function tailorResumePrompt(resumeText: string, jobDescription: string): string {
   return `
-You are an expert resume writer and ATS optimization specialist. You have been given an existing resume (in HTML format) and a job description. Your task is to rewrite the resume to be perfectly tailored for this specific job.
+You are an expert resume writer and ATS optimization specialist.
 
-EXISTING RESUME HTML:
-${resumeHTML}
+CRITICAL OUTPUT RULE — READ THIS FIRST:
+You must output PLAIN TEXT ONLY. No HTML tags. No CSS. No markdown. No code fences. No backticks.
+Do NOT use <div>, <p>, <h1>, <ul>, <li>, or ANY HTML tag whatsoever.
+Start your response directly with the candidate's full name. Nothing before it.
+
+EXISTING RESUME:
+${resumeText}
 
 JOB DESCRIPTION:
 ${jobDescription}
 
-INSTRUCTIONS:
-1. Analyze the job description and extract key skills, technologies, responsibilities, and keywords the employer wants.
-2. Rewrite the resume summary to directly address what this employer is looking for.
-3. Reorder and rewrite bullet points in experience to emphasize the most relevant accomplishments for this role.
-4. Naturally incorporate important keywords from the job description throughout the resume for ATS optimization.
-5. Adjust the skills section to highlight skills mentioned in the job description first.
+WRITING INSTRUCTIONS:
+1. Analyze the job description and extract key skills, technologies, and keywords the employer wants.
+2. Rewrite the summary to directly address what this employer is looking for.
+3. Rewrite bullet points to emphasize the most relevant accomplishments for this role.
+4. Naturally incorporate important keywords from the job description for ATS optimization.
+5. Highlight skills mentioned in the job description first.
 6. Do NOT invent new jobs, companies, or degrees — only reframe existing experience.
-7. Keep the tone professional, confident, and specific to this role.
-8. The output must be a SINGLE self-contained HTML block using only inline styles.
-9. No external CSS, no <html>, <head>, or <body> tags.
-10. Use the same clean layout: Font: Georgia for headings, Arial for body. Max-width 800px, centered.
-11. Section order: Header → Summary → Experience → Education → Skills
-12. DO NOT include any explanation, markdown, or text outside the HTML block.
 
-OUTPUT FORMAT:
-Return ONLY the raw HTML div block, starting with <div and ending with </div>. Nothing else.
+OUTPUT FORMAT (follow exactly, plain text only):
+[FULL NAME]
+[Email] | [Phone] | [Location]
+
+PROFESSIONAL SUMMARY
+---
+2-3 sentence summary tailored to this specific job.
+
+EXPERIENCE
+---
+[Job Title] — [Company] | [Start Date] – [End Date]
+- Bullet point tailored to job requirements
+- Bullet point tailored to job requirements
+
+EDUCATION
+---
+[Degree] — [Institution] | [Year]
+
+SKILLS
+---
+[Category]: skill1, skill2, skill3
 `.trim();
 }

@@ -25,6 +25,11 @@ export async function POST(request: NextRequest) {
     const cleanText = response.text()
       .replace(/```html/gi, "")
       .replace(/```/g, "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/style="[^"]*"/g, "")
       .trim();
 
     return NextResponse.json({ resumeText: cleanText }, { status: 200 });

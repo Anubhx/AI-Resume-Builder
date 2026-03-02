@@ -20,6 +20,11 @@ export async function POST(request: Request) {
     const improvedText = response.text()
       .replace(/```html/gi, "")
       .replace(/```/g, "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/style="[^"]*"/g, "")
       .trim();
 
     return NextResponse.json({ resumeText: improvedText }, { status: 200 });

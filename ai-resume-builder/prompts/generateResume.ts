@@ -19,6 +19,8 @@ CRITICAL OUTPUT RULE — READ THIS FIRST:
 You must output PLAIN TEXT ONLY. No HTML tags. No CSS. No markdown. No code fences. No backticks.
 Do NOT use <div>, <p>, <h1>, <ul>, <li>, <br>, or ANY HTML tag whatsoever.
 Start your response directly with the candidate's full name. Nothing before it.
+Make sure the output is clean and free of any formatting artifacts.
+make sure the output is in English, regardless of the input language and all content can be fit into a single page resume.
 
 CANDIDATE INFORMATION:
 - Full Name: ${name}

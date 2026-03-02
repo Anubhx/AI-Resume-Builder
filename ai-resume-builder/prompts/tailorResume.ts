@@ -20,6 +20,9 @@ WRITING INSTRUCTIONS:
 4. Naturally incorporate important keywords from the job description for ATS optimization.
 5. Highlight skills mentioned in the job description first.
 6. Do NOT invent new jobs, companies, or degrees — only reframe existing experience.
+7. Make sure the output is clean and free of any formatting artifacts.
+8. Make sure the output is in English, regardless of the input language.
+9. Ensure the tailored resume content can fit into a single page.
 
 OUTPUT FORMAT (follow exactly, plain text only):
 [FULL NAME]

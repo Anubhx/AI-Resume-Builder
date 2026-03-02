@@ -17,6 +17,9 @@ WRITING INSTRUCTIONS:
 4. Strengthen the professional summary to be compelling and concise (2-3 sentences).
 5. Organize skills into logical categories.
 6. Keep all the same jobs, companies, dates, and education — do not invent new positions.
+7. Make sure the output is clean and free of any formatting artifacts.
+8. Make sure the output is in English, regardless of the input language.
+9. Ensure the improved resume content can fit into a single page.
 
 OUTPUT FORMAT (follow exactly, plain text only):
 [FULL NAME]

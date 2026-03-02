@@ -1,47 +1,27 @@
-/* eslint-disable @typescript-eslint/prefer-as-const */
-/* eslint-disable @next/next/no-html-link-for-pages */
-// /app/result/page.tsx
 "use client";
-
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+
+// IMPORTANT: react-pdf must be loaded client-side only
+const ResumeViewer = dynamic(
+  () => import("@/components/ResumePreview").then((m) => m.ResumeViewer),
+  { ssr: false, loading: () => <div className="h-[700px] bg-slate-800 rounded-xl animate-pulse" /> }
+);
+
+const ResumeDownloadButton = dynamic(
+  () => import("@/components/ResumePreview").then((m) => m.ResumeDownloadButton),
+  { ssr: false, loading: () => <button className="px-5 py-2 bg-indigo-800 rounded-lg text-white text-sm">Loading...</button> }
+);
 
 export default function ResultPage() {
-  const [resumeHTML, setResumeHTML] = useState<string>("");
-  const [exporting, setExporting] = useState<boolean>(false);
-  const resumeRef = useRef<HTMLDivElement>(null);
+  const [resumeText, setResumeText] = useState<string>("");
   const router = useRouter();
 
   useEffect(() => {
-    const saved = localStorage.getItem("resumeHTML");
-    if (saved) setResumeHTML(saved);
+    const saved = localStorage.getItem("resumeText");
+    if (saved) setResumeText(saved);
   }, []);
-
-  const handleExportPDF = async () => {
-    setExporting(true);
-    try {
-      const html2pdf = (await import("html2pdf.js")).default;
-      const element = resumeRef.current;
-
-      if (!element) {
-        throw new Error("Resume element not found.");
-      }
-
-      const options = {
-        margin: 0.5,
-        filename: "my-resume.pdf",
-        image: { type: 'jpeg' as const, quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: "in", format: "letter", orientation: "portrait" as "portrait" },
-      };
-
-      await html2pdf().set(options).from(element).save();
-    } catch (err) {
-      console.error("PDF export failed:", err);
-    } finally {
-      setExporting(false);
-    }
-  };
 
   return (
     <main className="min-h-screen bg-slate-900 text-white">
@@ -58,9 +38,10 @@ export default function ResultPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-bold text-white">Your Resume is Ready</h1>
-            <p className="text-slate-400 text-sm mt-1">Review it below and export as PDF when you&apos;re happy.</p>
+            <p className="text-slate-400 text-sm mt-1">
+              Real text PDF — readable by all ATS systems.
+            </p>
           </div>
-
           <div className="flex gap-3">
             <button
               onClick={() => router.push("/builder")}
@@ -68,44 +49,17 @@ export default function ResultPage() {
             >
               ← Edit Details
             </button>
-
-            <button
-              onClick={handleExportPDF}
-              disabled={exporting || !resumeHTML}
-              className="px-5 py-2 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 disabled:cursor-not-allowed text-white font-semibold transition flex items-center gap-2"
-            >
-              {exporting ? (
-                <>
-                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                  </svg>
-                  Exporting...
-                </>
-              ) : (
-                "⬇ Export PDF"
-              )}
-            </button>
+            {resumeText && <ResumeDownloadButton resumeText={resumeText} />}
           </div>
         </div>
 
         {/* Resume Preview */}
-        {resumeHTML ? (
-          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
-            <div
-              ref={resumeRef}
-              dangerouslySetInnerHTML={{ __html: resumeHTML }}
-              className="p-2"
-            />
-          </div>
+        {resumeText ? (
+          <ResumeViewer resumeText={resumeText} />
         ) : (
           <div className="text-center py-24 text-slate-500">
             <p className="text-lg mb-4">No resume found.</p>
-            
-            <a
-              href="/builder"
-              className="text-indigo-400 underline hover:text-indigo-300"
-            >
+            <a href="/builder" className="text-indigo-400 underline hover:text-indigo-300">
               Go back and generate one →
             </a>
           </div>

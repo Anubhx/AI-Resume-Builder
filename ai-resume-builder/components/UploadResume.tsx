@@ -1,8 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-// /components/UploadResume.tsx
 "use client";
-
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { useRouter } from "next/navigation";
@@ -19,41 +17,32 @@ export default function UploadResume() {
     setFileName(file.name);
     setStatus("reading");
     setErrorMsg("");
-
     try {
       const formData = new FormData();
       formData.append("file", file);
-
       const parseRes = await fetch("/api/parse-pdf", {
         method: "POST",
         body: formData,
       });
-
       const parseData = await parseRes.json();
-
       if (!parseRes.ok) {
         setErrorMsg(parseData.error || "Failed to read PDF.");
         setStatus("error");
         return;
       }
-
       setStatus("improving");
-
       const improveRes = await fetch("/api/improve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resumeText: parseData.text }),
       });
-
       const improveData = await improveRes.json();
-
       if (!improveRes.ok) {
         setErrorMsg(improveData.error || "Failed to improve resume.");
         setStatus("error");
         return;
       }
-
-      localStorage.setItem("resumeHTML", improveData.resumeHTML);
+      localStorage.setItem("resumeText", improveData.resumeText); // ← fixed
       setStatus("done");
       router.push("/result");
     } catch {
@@ -63,9 +52,7 @@ export default function UploadResume() {
   };
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      processFile(acceptedFiles[0]);
-    }
+    if (acceptedFiles.length > 0) processFile(acceptedFiles[0]);
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -91,7 +78,6 @@ export default function UploadResume() {
         `}
       >
         <input {...getInputProps()} />
-
         {status === "idle" || status === "error" ? (
           <>
             <div className="text-4xl mb-4">📄</div>
@@ -113,7 +99,6 @@ export default function UploadResume() {
           </>
         )}
       </div>
-
       {status === "error" && errorMsg && (
         <p className="mt-3 text-red-400 text-sm bg-red-900/20 border border-red-800 rounded-lg px-4 py-2">
           {errorMsg}

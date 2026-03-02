@@ -17,14 +17,13 @@ export async function POST(request: Request) {
     const prompt = improveResumePrompt(resumeText);
     const result = await geminiModel.generateContent(prompt);
     const response = await result.response;
-    const resumeHTML = response.text();
-
-    const cleanHTML = resumeHTML
+    const improvedText = response.text()
       .replace(/```html/gi, "")
       .replace(/```/g, "")
       .trim();
 
-    return NextResponse.json({ resumeHTML: cleanHTML }, { status: 200 });
+    return NextResponse.json({ resumeText: improvedText }, { status: 200 });
+
   } catch (error) {
     console.error("Gemini Improve Error:", error);
     return NextResponse.json(

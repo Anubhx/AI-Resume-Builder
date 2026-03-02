@@ -1,6 +1,4 @@
-// /components/JobDescInput.tsx
 "use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -12,35 +10,28 @@ export default function JobDescInput() {
 
   const handleTailor = async () => {
     setError("");
-
-    const resumeHTML = localStorage.getItem("resumeHTML");
-
-    if (!resumeHTML) {
+    const resumeText = localStorage.getItem("resumeText"); // ← fixed
+    if (!resumeText) {
       setError("No resume found. Please generate or improve a resume first.");
       return;
     }
-
     if (jobDescription.trim().length < 30) {
       setError("Please paste a full job description.");
       return;
     }
-
     setLoading(true);
     try {
       const res = await fetch("/api/tailor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resumeHTML, jobDescription }),
+        body: JSON.stringify({ resumeText, jobDescription }), // ← fixed
       });
-
       const data = await res.json();
-
       if (!res.ok) {
         setError(data.error || "Something went wrong.");
         return;
       }
-
-      localStorage.setItem("resumeHTML", data.resumeHTML);
+      localStorage.setItem("resumeText", data.resumeText); // ← fixed
       router.push("/result");
     } catch {
       setError("Network error. Please try again.");
@@ -58,7 +49,7 @@ export default function JobDescInput() {
         <textarea
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
-          placeholder={`We are looking for a Senior Software Engineer with experience in React, Node.js, and AWS. You will be responsible for building scalable microservices...`}
+          placeholder={`We are looking for a Senior Software Engineer with experience in React, Node.js, and AWS...`}
           rows={12}
           className="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-500 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"
         />
@@ -66,13 +57,11 @@ export default function JobDescInput() {
           {jobDescription.length} characters — paste the full job posting for best results
         </p>
       </div>
-
       {error && (
         <p className="text-red-400 text-sm bg-red-900/20 border border-red-800 rounded-lg px-4 py-2">
           {error}
         </p>
       )}
-
       <button
         onClick={handleTailor}
         disabled={loading}

@@ -8,8 +8,8 @@ import ResumeForm from "@/components/ResumeForm";
 export default function BuilderPage() {
   const router = useRouter();
 
-  const handleResumeGenerated = (resumeHTML: string): void => {
-    localStorage.setItem("resumeHTML", resumeHTML);
+  const handleResumeGenerated = (resumeText: string): void => {
+    localStorage.setItem("resumeText", resumeText);
     router.push("/result");
   };
 

@@ -5,12 +5,12 @@ import { tailorResumePrompt } from "@/prompts/tailorResume";
 
 export async function POST(request: Request) {
   try {
-    const { resumeHTML, jobDescription } = await request.json() as {
-      resumeHTML: string;
+    const { resumeText, jobDescription } = await request.json() as {
+      resumeText: string;
       jobDescription: string;
     };
 
-    if (!resumeHTML || resumeHTML.trim().length < 50) {
+    if (!resumeText || resumeText.trim().length < 50) {
       return NextResponse.json(
         { error: "No resume found to tailor. Please generate or improve one first." },
         { status: 400 }
@@ -24,17 +24,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const prompt = tailorResumePrompt(resumeHTML, jobDescription);
+    const prompt = tailorResumePrompt(resumeText, jobDescription);
     const result = await geminiModel.generateContent(prompt);
     const response = await result.response;
-    const tailoredHTML = response.text();
-
-    const cleanHTML = tailoredHTML
+    const cleanText = response.text()
       .replace(/```html/gi, "")
       .replace(/```/g, "")
       .trim();
 
-    return NextResponse.json({ resumeHTML: cleanHTML }, { status: 200 });
+    return NextResponse.json({ resumeText: cleanText }, { status: 200 });
+
   } catch (error) {
     console.error("Gemini Tailor Error:", error);
     return NextResponse.json(

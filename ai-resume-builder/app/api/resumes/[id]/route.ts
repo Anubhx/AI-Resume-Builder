@@ -4,16 +4,17 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const resume = await prisma.resume.findFirst({
-      where: { id: params.id, userId },
+      where: { id, userId },
     });
 
     if (!resume) {
@@ -29,16 +30,17 @@ export async function GET(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     await prisma.resume.deleteMany({
-      where: { id: params.id, userId },
+      where: { id, userId },
     });
 
     return NextResponse.json({ success: true });

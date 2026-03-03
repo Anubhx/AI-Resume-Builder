@@ -13,28 +13,35 @@ export default function ResultPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("resumeText");
-    // Auto-save to DB
-const saveResume = async (text: string) => {
-  try {
-    await fetch("/api/resumes/save", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: `Resume — ${new Date().toLocaleDateString()}`,
-        content: text,
-        type: localStorage.getItem("resumeType") || "generated",
-      }),
-    });
-  } catch (err) {
-    console.error("Auto-save failed:", err);
-  }
-};
+    const alreadySaved = localStorage.getItem("resumeSaved");
 
-if (saved) saveResume(saved);
-    console.log("Loaded from localStorage:", saved?.slice(0, 100));
-    if (saved) setResumeText(saved);
+    if (saved) {
+      setResumeText(saved);
+
+      // Only save to DB if not already saved
+      if (!alreadySaved) {
+        saveResume(saved);
+        localStorage.setItem("resumeSaved", "true");
+      }
+    }
     setMounted(true);
   }, []);
+
+  const saveResume = async (text: string) => {
+    try {
+      await fetch("/api/resumes/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `Resume — ${new Date().toLocaleDateString()}`,
+          content: text,
+          type: localStorage.getItem("resumeType") || "generated",
+        }),
+      });
+    } catch (err) {
+      console.error("Auto-save failed:", err);
+    }
+  };
 
   if (!mounted) return null;
 
@@ -58,6 +65,15 @@ if (saved) saveResume(saved);
               className="px-4 py-2 text-sm rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 transition"
             >
               ← Edit Details
+            </button>
+            <button
+              onClick={() => {
+                // Clear save guard when going to dashboard
+                router.push("/dashboard");
+              }}
+              className="px-4 py-2 text-sm rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 transition"
+            >
+              My Resumes
             </button>
             {resumeText && <ResumeDownloadButton resumeText={resumeText} />}
           </div>

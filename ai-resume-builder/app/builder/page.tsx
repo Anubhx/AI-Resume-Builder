@@ -6,11 +6,10 @@ export default function BuilderPage() {
   const router = useRouter();
 
   const handleResumeGenerated = (resumeText: string): void => {
-    console.log("Saving to localStorage:", resumeText?.slice(0, 100));
-    localStorage.setItem("resumeText", resumeText);
-    router.push("/result");
-  };
-
+  localStorage.setItem("resumeText", resumeText);
+  localStorage.removeItem("resumeSaved"); // ← clear guard for new resume
+  router.push("/result");
+};
   return (
     <main className="min-h-screen bg-slate-900 text-white">
       <div className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">

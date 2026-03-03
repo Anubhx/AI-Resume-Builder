@@ -7,7 +7,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-slate-900 text-white">
       {/* Navbar */}
       <nav className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-        <span className="text-indigo-400 font-bold text-lg">✦ ResumeAI</span>
+        <span className="text-indigo-400 font-bold text-lg">✦ OrbitResume</span>
         <div className="flex items-center gap-4">
           <SignedOut>
             <SignInButton mode="modal">
@@ -110,7 +110,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-800 px-6 py-6 text-center text-slate-600 text-xs">
-        Built with Gemini AI · © 2025 ResumeAI
+        Built with Gemini AI · © 2025 OrbitResume
       </footer>
     </main>
   );

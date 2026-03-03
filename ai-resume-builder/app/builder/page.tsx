@@ -14,7 +14,7 @@ export default function BuilderPage() {
     <main className="min-h-screen bg-slate-900 text-white">
       <div className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <a href="/" className="text-indigo-400 font-bold text-lg tracking-tight hover:text-indigo-300 transition">
-          ✦ ResumeAI
+          ✦ OrbitResume
         </a>
         <span className="text-slate-500 text-sm">Step 1 of 2 — Fill your details</span>
       </div>

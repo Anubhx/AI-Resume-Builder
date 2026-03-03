@@ -69,7 +69,7 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <Link href="/" className="text-indigo-400 font-bold text-lg hover:text-indigo-300 transition">
-          ✦ ResumeAI
+          ✦ OrbitResume
         </Link>
         <Link
           href="/builder"

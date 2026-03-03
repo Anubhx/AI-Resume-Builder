@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ResumeAI — AI-Powered Resume Builder",
+  title: "OrbitResume — AI-Powered Resume Builder",
   description: "Build ATS-optimized resumes in seconds using Gemini AI",
 };
 

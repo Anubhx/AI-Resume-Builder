@@ -23,13 +23,19 @@ export default function HomePage() {
             </Link>
           </SignedOut>
           <SignedIn>
-            <Link
-              href="/builder"
-              className="px-4 py-2 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition"
-            >
-              Go to Builder
-            </Link>
-            <UserButton afterSignOutUrl="/" />
+                  <Link
+                     href="/dashboard"
+                    className="px-4 py-2 text-sm text-slate-300 hover:text-white transition"
+                     >
+                      My Resumes
+                   </Link>
+              <Link
+    href="/builder"
+    className="px-4 py-2 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition"
+  >
+    Go to Builder
+  </Link>
+  <UserButton afterSignOutUrl="/" />
           </SignedIn>
         </div>
       </nav>

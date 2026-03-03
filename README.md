@@ -1,4 +1,4 @@
-# ✦ ResumeAI — AI-Powered Resume Builder
+# ✦ OrbitResume — AI-Powered Resume Builder
 
 > Build ATS-optimized resumes in seconds using Gemini AI
 
@@ -8,7 +8,7 @@
 
 ## What It Does
 
-ResumeAI is a full-stack AI-powered resume builder that helps job seekers create professional, ATS-optimized resumes in seconds.
+OrbitResume is a full-stack AI-powered resume builder that helps job seekers create professional, ATS-optimized resumes in seconds.
 
 **3 core AI features:**
 - **Generate** — Fill a simple form and Gemini AI writes your entire resume

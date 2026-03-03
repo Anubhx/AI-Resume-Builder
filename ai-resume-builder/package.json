@@ -11,9 +11,12 @@
   "dependencies": {
     "@clerk/nextjs": "^6.39.0",
     "@google/generative-ai": "^0.24.1",
+    "@neondatabase/serverless": "^1.0.2",
+    "@prisma/client": "^7.4.2",
     "html2pdf.js": "^0.14.0",
     "jspdf": "^4.2.0",
     "next": "16.1.6",
+    "prisma": "^7.4.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-dropzone": "^15.0.0",

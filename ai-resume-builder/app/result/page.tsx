@@ -13,6 +13,24 @@ export default function ResultPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("resumeText");
+    // Auto-save to DB
+const saveResume = async (text: string) => {
+  try {
+    await fetch("/api/resumes/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `Resume — ${new Date().toLocaleDateString()}`,
+        content: text,
+        type: localStorage.getItem("resumeType") || "generated",
+      }),
+    });
+  } catch (err) {
+    console.error("Auto-save failed:", err);
+  }
+};
+
+if (saved) saveResume(saved);
     console.log("Loaded from localStorage:", saved?.slice(0, 100));
     if (saved) setResumeText(saved);
     setMounted(true);

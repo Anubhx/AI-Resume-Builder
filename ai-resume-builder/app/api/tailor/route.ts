@@ -1,49 +1,18 @@
-// /app/api/tailor/route.ts
 import { NextResponse } from "next/server";
-import { geminiModel } from "@/lib/geminiClient";
+import { readJson, readText, withUser } from "@/lib/api";
+import { writeResume } from "@/lib/geminiClient";
+import { LIMITS } from "@/lib/limits";
 import { tailorResumePrompt } from "@/prompts/tailorResume";
 
-export async function POST(request: Request) {
-  try {
-    const { resumeText, jobDescription } = await request.json() as {
-      resumeText: string;
-      jobDescription: string;
-    };
+export const POST = withUser("Failed to tailor resume. Please try again.", async (request) => {
+  const body = await readJson(request);
+  const resumeText = readText(body.resumeText, "Resume text", { min: 50, max: LIMITS.resume });
+  const jobDescription = readText(body.jobDescription, "The job posting", {
+    min: 30,
+    max: LIMITS.jobDescription,
+  });
 
-    if (!resumeText || resumeText.trim().length < 50) {
-      return NextResponse.json(
-        { error: "No resume found to tailor. Please generate or improve one first." },
-        { status: 400 }
-      );
-    }
-
-    if (!jobDescription || jobDescription.trim().length < 30) {
-      return NextResponse.json(
-        { error: "Job description is too short. Please paste the full job posting." },
-        { status: 400 }
-      );
-    }
-
-    const prompt = tailorResumePrompt(resumeText, jobDescription);
-    const result = await geminiModel.generateContent(prompt);
-    const response = await result.response;
-    const cleanText = response.text()
-      .replace(/```html/gi, "")
-      .replace(/```/g, "")
-      .replace(/<[^>]*>/g, "")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/style="[^"]*"/g, "")
-      .trim();
-
-    return NextResponse.json({ resumeText: cleanText }, { status: 200 });
-
-  } catch (error) {
-    console.error("Gemini Tailor Error:", error);
-    return NextResponse.json(
-      { error: "Failed to tailor resume. Please try again." },
-      { status: 500 }
-    );
-  }
-}
+  return NextResponse.json({
+    resumeText: await writeResume(tailorResumePrompt(resumeText, jobDescription)),
+  });
+});

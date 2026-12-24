@@ -22,7 +22,7 @@ OrbitResume is a full-stack AI-powered resume builder that helps job seekers cre
 | Layer | Technology |
 |-------|-----------|
 | Framework | Next.js 16 (App Router) |
-| AI | Google Gemini 1.5 Pro API |
+| AI | Google Gemini 3.6 Flash API |
 | Auth | Clerk (Google + Email) |
 | Database | Neon DB (PostgreSQL) |
 | ORM | Prisma v7 |
@@ -48,7 +48,7 @@ OrbitResume is a full-stack AI-powered resume builder that helps job seekers cre
 
 The core of this project is the prompt engineering system in `/prompts/`:
 
-- `generateResume.ts` — Structured prompt that produces consistent, professional plain-text resumes with action verbs, quantified achievements, and ATS-friendly formatting
+- `generateResume.ts` — Structured prompt that produces consistent, professional plain-text resumes with action verbs and ATS-friendly formatting, using only the facts the user gives
 - `improveResume.ts` — Prompt that rewrites existing resumes with stronger language while preserving all original facts
 - `tailorResume.ts` — Prompt that extracts keywords from job descriptions and naturally incorporates them into the resume for ATS optimization
 
@@ -96,20 +96,16 @@ DATABASE_URL=your_neon_postgresql_connection_string
 ai-resume-builder/
 ├── app/
 │   ├── page.tsx              ← Landing page
-│   ├── builder/page.tsx      ← Resume form
-│   ├── result/page.tsx       ← Preview & export
-│   ├── dashboard/page.tsx    ← Saved resumes
-│   └── api/
-│       ├── generate/         ← AI generation endpoint
-│       ├── improve/          ← AI improvement endpoint
-│       ├── tailor/           ← AI tailoring endpoint
-│       └── resumes/          ← Save, list, delete resumes
+│   ├── (app)/                ← Signed-in screens
+│   │   ├── builder/          ← Write from notes
+│   │   ├── improve/          ← Improve an old PDF
+│   │   ├── tailor/           ← Match to a job posting
+│   │   ├── result/           ← Preview and export
+│   │   └── dashboard/        ← Saved resumes
+│   └── api/                  ← AI, PDF and saved-resume endpoints
 ├── prompts/                  ← Prompt engineering files
-│   ├── generateResume.ts
-│   ├── improveResume.ts
-│   └── tailorResume.ts
 ├── components/               ← UI components
-└── lib/                      ← Prisma + Gemini clients
+└── lib/                      ← Sign-in guard, input limits, resume parser, clients
 ```
 
 ---

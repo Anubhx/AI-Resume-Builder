@@ -1,3 +1,5 @@
+import { FACT_RULES } from "@/prompts/factRules";
+
 interface ResumePromptParams {
   name: string;
   email?: string;
@@ -32,10 +34,12 @@ CANDIDATE INFORMATION:
 - Education: ${education || "Not provided"}
 - Skills: ${skills || "Not provided"}
 
+${FACT_RULES}
+
 WRITING INSTRUCTIONS:
 1. Write a compelling 2-3 sentence professional summary highlighting the candidate's value.
 2. Rewrite work experience bullets using strong action verbs (Led, Built, Delivered, Optimized, Designed).
-3. Quantify achievements wherever possible — add plausible metrics if none given.
+3. Put the figures the candidate gave where they are easy to notice.
 4. Format education cleanly with degree, institution, and year.
 5. Organize skills into logical categories.
 

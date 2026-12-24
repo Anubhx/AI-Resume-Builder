@@ -1,109 +1,79 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
-import { useState, useCallback } from "react";
-import { useDropzone } from "react-dropzone";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useDropzone } from "react-dropzone";
+import ErrorNote from "@/components/ErrorNote";
+import { store } from "@/lib/browserStore";
+import { LIMITS } from "@/lib/limits";
+import { postJson, readResponse } from "@/lib/postJson";
 
-type Status = "idle" | "reading" | "improving" | "done" | "error";
+type Step = "idle" | "reading" | "improving";
 
-export default function UploadResume() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [errorMsg, setErrorMsg] = useState<string>("");
-  const [fileName, setFileName] = useState<string>("");
+const STEP_LABELS: Record<Step, string> = {
+  idle: "Drop your resume PDF here",
+  reading: "Reading your PDF…",
+  improving: "Rewriting your resume…",
+};
+
+export default function UploadResume({ userId }: { userId: string }) {
+  const [step, setStep] = useState<Step>("idle");
+  const [error, setError] = useState("");
+  const [fileName, setFileName] = useState("");
   const router = useRouter();
+  const busy = step !== "idle";
 
-  const processFile = async (file: File) => {
+  const improve = async (file: File) => {
+    setError("");
     setFileName(file.name);
-    setStatus("reading");
-    setErrorMsg("");
+    setStep("reading");
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const parseRes = await fetch("/api/parse-pdf", {
-        method: "POST",
-        body: formData,
-      });
-      const parseData = await parseRes.json();
-      if (!parseRes.ok) {
-        setErrorMsg(parseData.error || "Failed to read PDF.");
-        setStatus("error");
-        return;
-      }
-      setStatus("improving");
-      const improveRes = await fetch("/api/improve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resumeText: parseData.text }),
-      });
-      const improveData = await improveRes.json();
-      if (!improveRes.ok) {
-        setErrorMsg(improveData.error || "Failed to improve resume.");
-        setStatus("error");
-        return;
-      }
-      localStorage.setItem("resumeText", improveData.resumeText); // ← fixed
-      setStatus("done");
+      const { text } = await readResponse<{ text: string }>(
+        await fetch("/api/parse-pdf", { method: "POST", body: formData })
+      );
+
+      setStep("improving");
+      const { resumeText } = await postJson<{ resumeText: string }>("/api/improve", { resumeText: text });
+      store("resume", userId, { text: resumeText, type: "improved" });
       router.push("/result");
-    } catch {
-      setErrorMsg("Something went wrong. Please try again.");
-      setStatus("error");
+    } catch (failure) {
+      setError((failure as Error).message);
+      setStep("idle");
     }
   };
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) processFile(acceptedFiles[0]);
-  }, []);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     accept: { "application/pdf": [".pdf"] },
     maxFiles: 1,
-    disabled: status === "reading" || status === "improving",
+    maxSize: LIMITS.pdfBytes,
+    disabled: busy,
+    noClick: true,
+    noKeyboard: true,
+    onDropAccepted: ([file]) => improve(file),
+    onDropRejected: ([{ errors }]) =>
+      setError(
+        errors[0].code === "file-too-large"
+          ? "This PDF is over 4 MB. Try a smaller file."
+          : "Choose one PDF file."
+      ),
   });
 
-  const statusMessages: Partial<Record<Status, string>> = {
-    reading: "Reading your PDF...",
-    improving: "Gemini is rewriting your resume...",
-    done: "Done! Redirecting...",
-  };
-
   return (
-    <div className="w-full">
-      <div
-        {...getRootProps()}
-        className={`border-2 border-dashed rounded-2xl px-6 py-14 text-center cursor-pointer transition-colors duration-200
-          ${isDragActive ? "border-indigo-500 bg-indigo-900/20" : "border-slate-600 hover:border-indigo-500 hover:bg-slate-800/60"}
-          ${status === "reading" || status === "improving" ? "cursor-not-allowed opacity-60" : ""}
-        `}
-      >
-        <input {...getInputProps()} />
-        {status === "idle" || status === "error" ? (
-          <>
-            <div className="text-4xl mb-4">📄</div>
-            <p className="text-white font-semibold text-base mb-1">
-              {isDragActive ? "Drop your PDF here" : "Drag & drop your resume PDF"}
-            </p>
-            <p className="text-slate-500 text-sm">or click to browse — PDF files only</p>
-          </>
-        ) : (
-          <>
-            <div className="flex items-center justify-center mb-4">
-              <svg className="animate-spin h-8 w-8 text-indigo-400" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            </div>
-            <p className="text-indigo-300 font-medium">{statusMessages[status]}</p>
-            {fileName && <p className="text-slate-500 text-xs mt-1">{fileName}</p>}
-          </>
-        )}
+    <div className="space-y-4">
+      <div {...getRootProps()} className={`p-6 sm:p-10 ${isDragActive ? "bg-ink" : "bg-marker"}`}>
+        <input {...getInputProps({ "aria-label": "Resume PDF" })} />
+        <div className="flex min-h-72 flex-col items-start justify-end bg-paper p-6 sm:p-8">
+          <p aria-live="polite" className="text-2xl font-bold leading-tight">
+            {STEP_LABELS[step]}
+          </p>
+          <p className="mt-2 text-soft wrap-anywhere">{busy ? fileName : "PDF with selectable text, up to 4 MB"}</p>
+          <button type="button" onClick={open} disabled={busy} className="button mt-6">
+            Choose a PDF
+          </button>
+        </div>
       </div>
-      {status === "error" && errorMsg && (
-        <p className="mt-3 text-red-400 text-sm bg-red-900/20 border border-red-800 rounded-lg px-4 py-2">
-          {errorMsg}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
     </div>
   );
 }

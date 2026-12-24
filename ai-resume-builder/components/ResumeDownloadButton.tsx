@@ -1,97 +1,85 @@
 "use client";
+import { useState } from "react";
+import { parseResume, type ResumeLine } from "@/lib/resume";
 
-export default function ResumeDownloadButton({ resumeText }: { resumeText: string }) {
-  const handleDownload = async () => {
-    const { jsPDF } = await import("jspdf");
-    const doc = new jsPDF({ unit: "pt", format: "a4" });
+const INK = "#17181a";
+const SOFT = "#55595f";
+const MARGIN = 48;
 
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 48;
-    const maxWidth = pageWidth - margin * 2;
-    let y = 48;
+type LineStyle = {
+  size: number;
+  leading: number;
+  bold?: boolean;
+  color?: string;
+  before?: number;
+  after?: number;
+  indent?: number;
+  rule?: boolean;
+};
 
-    const lines = resumeText.split("\n");
+const STYLES: Record<ResumeLine["kind"], LineStyle> = {
+  name: { size: 20, leading: 24, bold: true },
+  contact: { size: 9, leading: 12, color: SOFT, after: 8, rule: true },
+  heading: { size: 9.5, leading: 12, bold: true, before: 10, after: 6, rule: true },
+  role: { size: 10, leading: 14, bold: true, before: 4 },
+  bullet: { size: 9.5, leading: 13, indent: 10 },
+  text: { size: 9.5, leading: 13 },
+};
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line || line === "---") continue;
+async function downloadPdf(resumeText: string) {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageBottom = doc.internal.pageSize.getHeight() - MARGIN;
+  let y = MARGIN;
 
-      if (i === 0) {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(20);
-        doc.setTextColor(26, 26, 26);
-        doc.text(line, margin, y);
-        y += 26;
-        continue;
-      }
+  for (const { kind, text } of parseResume(resumeText)) {
+    const { size, leading, bold, color = INK, before = 0, after = 0, indent = 0, rule } = STYLES[kind];
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setFontSize(size);
+    doc.setTextColor(color);
 
-      if (i === 1) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9);
-        doc.setTextColor(107, 114, 128);
-        doc.text(line, margin, y);
-        doc.setDrawColor(79, 70, 229);
-        doc.setLineWidth(1.5);
-        doc.line(margin, y + 5, pageWidth - margin, y + 5);
-        y += 18;
-        continue;
-      }
-
-      if (line.match(/^(PROFESSIONAL SUMMARY|EXPERIENCE|EDUCATION|SKILLS)/i)) {
-        y += 10;
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9);
-        doc.setTextColor(79, 70, 229);
-        doc.text(line.toUpperCase(), margin, y);
-        doc.setDrawColor(229, 231, 235);
-        doc.setLineWidth(0.5);
-        doc.line(margin, y + 4, pageWidth - margin, y + 4);
-        y += 14;
-        continue;
-      }
-
-      if (line.startsWith("•") || line.startsWith("-")) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9.5);
-        doc.setTextColor(55, 65, 81);
-        const bulletText = "  -  " + line.replace(/^[•\-]\s*/, "");
-        const wrapped = doc.splitTextToSize(bulletText, maxWidth - 12);
-        if (y + wrapped.length * 13 > pageHeight - 48) { doc.addPage(); y = 48; }
-        doc.text(wrapped, margin + 8, y);
-        y += wrapped.length * 13;
-        continue;
-      }
-
-      if (line.includes("—") || line.includes("|")) {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(10);
-        doc.setTextColor(17, 24, 39);
-        const wrapped = doc.splitTextToSize(line, maxWidth);
-        if (y + wrapped.length * 14 > pageHeight - 48) { doc.addPage(); y = 48; }
-        doc.text(wrapped, margin, y);
-        y += wrapped.length * 14;
-        continue;
-      }
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(75, 85, 99);
-      const wrapped = doc.splitTextToSize(line, maxWidth);
-      if (y + wrapped.length * 13 > pageHeight - 48) { doc.addPage(); y = 48; }
-      doc.text(wrapped, margin, y);
-      y += wrapped.length * 13;
+    const lines: string[] = doc.splitTextToSize(text, pageWidth - MARGIN * 2 - indent);
+    // A heading or job title also needs room for the line that follows it.
+    const needed = lines.length * leading + (kind === "heading" || kind === "role" ? 28 : 0);
+    y += before;
+    if (y + needed > pageBottom) {
+      doc.addPage();
+      y = MARGIN;
     }
 
-    doc.save("resume.pdf");
+    if (kind === "bullet") doc.text("-", MARGIN + 2, y);
+    for (const line of lines) {
+      doc.text(line, MARGIN + indent, y);
+      y += leading;
+    }
+    if (rule) {
+      doc.setDrawColor(kind === "contact" ? INK : "#cfd2d6");
+      doc.setLineWidth(kind === "contact" ? 1 : 0.5);
+      doc.line(MARGIN, y - leading + 5, pageWidth - MARGIN, y - leading + 5);
+    }
+    y += after;
+  }
+
+  doc.save("resume.pdf");
+}
+
+export default function ResumeDownloadButton({ resumeText }: { resumeText: string }) {
+  const [failed, setFailed] = useState(false);
+
+  const handleClick = async () => {
+    setFailed(false);
+    try {
+      await downloadPdf(resumeText);
+    } catch (error) {
+      console.error("PDF export failed:", error);
+      setFailed(true);
+    }
   };
 
   return (
-    <button
-      onClick={handleDownload}
-      className="px-5 py-2 text-sm rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition flex items-center gap-2"
-    >
-      ⬇ Export PDF
+    <button type="button" onClick={handleClick} className="button">
+      {failed ? "Export failed. Try again" : "Export PDF"}
     </button>
   );
 }

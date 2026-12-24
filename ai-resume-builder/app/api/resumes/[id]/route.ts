@@ -1,51 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import { withUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+type Context = { params: Promise<{ id: string }> };
 
-    const resume = await prisma.resume.findFirst({
-      where: { id, userId },
-    });
+export const GET = withUser<Context>("Failed to fetch resume", async (_request, userId, { params }) => {
+  const { id } = await params;
+  const resume = await prisma.resume.findFirst({ where: { id, userId } });
+  if (!resume) return NextResponse.json({ error: "Resume not found" }, { status: 404 });
 
-    if (!resume) {
-      return NextResponse.json({ error: "Resume not found" }, { status: 404 });
-    }
+  return NextResponse.json({ resume });
+});
 
-    return NextResponse.json({ resume });
-  } catch (error) {
-    console.error("Get resume error:", error);
-    return NextResponse.json({ error: "Failed to fetch resume" }, { status: 500 });
-  }
-}
+export const DELETE = withUser<Context>("Failed to delete resume", async (_request, userId, { params }) => {
+  const { id } = await params;
+  await prisma.resume.deleteMany({ where: { id, userId } });
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    await prisma.resume.deleteMany({
-      where: { id, userId },
-    });
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Delete resume error:", error);
-    return NextResponse.json({ error: "Failed to delete resume" }, { status: 500 });
-  }
-}
+  return NextResponse.json({ success: true });
+});

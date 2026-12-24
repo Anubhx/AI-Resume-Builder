@@ -1,44 +1,24 @@
-// /app/api/generate/route.ts
 import { NextResponse } from "next/server";
-import { geminiModel } from "@/lib/geminiClient";
+import { readJson, readText, withUser } from "@/lib/api";
+import { writeResume } from "@/lib/geminiClient";
+import { LIMITS } from "@/lib/limits";
 import { generateResumePrompt } from "@/prompts/generateResume";
-import type { NextRequest } from "next/server";
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { name, email, phone, location, summary, experience, education, skills } = body;
+export const POST = withUser("Failed to generate resume. Please try again.", async (request) => {
+  const body = await readJson(request);
+  const short = { max: LIMITS.shortField };
+  const long = { max: LIMITS.longField };
 
-    if (!name || !experience) {
-      return NextResponse.json(
-        { error: "Name and experience are required fields." },
-        { status: 400 }
-      );
-    }
+  const prompt = generateResumePrompt({
+    name: readText(body.name, "Your name", { min: 1, ...short }),
+    email: readText(body.email, "Email", short),
+    phone: readText(body.phone, "Phone", short),
+    location: readText(body.location, "Location", short),
+    summary: readText(body.summary, "Summary", long),
+    experience: readText(body.experience, "Work experience", { min: 1, max: LIMITS.experience }),
+    education: readText(body.education, "Education", long),
+    skills: readText(body.skills, "Skills", long),
+  });
 
-    const prompt = generateResumePrompt({
-      name, email, phone, location, summary, experience, education, skills,
-    });
-
-    const result = await geminiModel.generateContent(prompt);
-    const response = await result.response;
-    const cleanText = response.text()
-      .replace(/```html/gi, "")
-      .replace(/```/g, "")
-      .replace(/<[^>]*>/g, "")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/style="[^"]*"/g, "")
-      .trim();
-
-    return NextResponse.json({ resumeText: cleanText }, { status: 200 });
-
-  } catch (error) {
-    console.error("Gemini API Error:", error);
-    return NextResponse.json(
-      { error: "Failed to generate resume. Please try again." },
-      { status: 500 }
-    );
-  }
-}
+  return NextResponse.json({ resumeText: await writeResume(prompt) });
+});

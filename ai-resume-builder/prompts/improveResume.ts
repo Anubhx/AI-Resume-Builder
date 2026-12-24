@@ -1,3 +1,5 @@
+import { FACT_RULES } from "@/prompts/factRules";
+
 export function improveResumePrompt(rawText: string): string {
   return `
 You are an expert professional resume writer with 15+ years of experience.
@@ -10,10 +12,12 @@ Start your response directly with the candidate's full name. Nothing before it.
 ORIGINAL RESUME TEXT:
 ${rawText}
 
+${FACT_RULES}
+
 WRITING INSTRUCTIONS:
 1. Fix all formatting, grammar, and spelling issues.
 2. Rewrite bullet points using strong action verbs (Led, Built, Optimized, Delivered).
-3. Add quantified achievements where possible — add plausible metrics if none exist.
+3. Put the figures already in the resume where they are easy to notice.
 4. Strengthen the professional summary to be compelling and concise (2-3 sentences).
 5. Organize skills into logical categories.
 6. Keep all the same jobs, companies, dates, and education — do not invent new positions.

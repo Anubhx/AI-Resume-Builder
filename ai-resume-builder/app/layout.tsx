@@ -1,35 +1,30 @@
-// app/layout.tsx
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
-import "./globals.css"; 
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
- 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "OrbitResume — AI-Powered Resume Builder",
-  description: "Build ATS-optimized resumes in seconds using Gemini AI",
+  title: { default: "OrbitResume: turn rough notes into a resume", template: "%s | OrbitResume" },
+  description:
+    "Write a resume from rough notes, improve an old PDF, or match your resume to a job posting. Export a PDF with real text.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const clerkAppearance = {
+  variables: {
+    colorPrimary: "#17181a",
+    colorText: "#17181a",
+    borderRadius: "0px",
+    fontFamily: "var(--font-schibsted), sans-serif",
+  },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          {children}
-        </body>
+    <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
+      <html lang="en" className={schibsted.variable}>
+        <body className="antialiased">{children}</body>
       </html>
     </ClerkProvider>
   );

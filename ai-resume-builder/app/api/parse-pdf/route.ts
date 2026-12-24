@@ -1,36 +1,27 @@
-// /app/api/parse-pdf/route.ts
 import { NextResponse } from "next/server";
 import { extractText } from "unpdf";
+import { BadRequest, withUser } from "@/lib/api";
+import { LIMITS } from "@/lib/limits";
 
-export async function POST(request: Request) {
-  try {
-    const formData = await request.formData();
-    const file = formData.get("file") as File | null;
+export const POST = withUser("Failed to read the PDF. Please try again.", async (request) => {
+  const formData = await request.formData().catch(() => null);
+  const file = formData?.get("file");
 
-    if (!file) {
-      return NextResponse.json({ error: "No file uploaded." }, { status: 400 });
-    }
+  if (!(file instanceof File)) throw new BadRequest("No file uploaded.");
+  if (file.size > LIMITS.pdfBytes) throw new BadRequest("This PDF is over 4 MB. Try a smaller file.");
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = new Uint8Array(arrayBuffer);
-
-    const { text } = await extractText(buffer, { mergePages: true });
-
-    const extractedText = Array.isArray(text) ? text.join(" ") : text;
-
-    if (!extractedText || extractedText.trim().length < 50) {
-      return NextResponse.json(
-        { error: "Could not extract text from this PDF. Make sure it's not a scanned image." },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json({ text: extractedText }, { status: 200 });
-  } catch (error) {
-    console.error("PDF parse error:", error);
-    return NextResponse.json(
-      { error: "Failed to parse PDF." },
-      { status: 500 }
-    );
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") {
+    throw new BadRequest("This file is not a PDF.");
   }
-}
+
+  const { text } = await extractText(bytes, { mergePages: true }).catch(() => {
+    throw new BadRequest("We couldn't open this PDF. It may be damaged or password protected.");
+  });
+
+  if (text.trim().length < 50) {
+    throw new BadRequest("We found no text in this PDF. It may be a scanned image.");
+  }
+
+  return NextResponse.json({ text });
+});

@@ -1,3 +1,5 @@
+import { FACT_RULES } from "@/prompts/factRules";
+
 export function tailorResumePrompt(resumeText: string, jobDescription: string): string {
   return `
 You are an expert resume writer and ATS optimization specialist.
@@ -13,12 +15,14 @@ ${resumeText}
 JOB DESCRIPTION:
 ${jobDescription}
 
+${FACT_RULES}
+
 WRITING INSTRUCTIONS:
 1. Analyze the job description and extract key skills, technologies, and keywords the employer wants.
 2. Rewrite the summary to directly address what this employer is looking for.
 3. Rewrite bullet points to emphasize the most relevant accomplishments for this role.
-4. Naturally incorporate important keywords from the job description for ATS optimization.
-5. Highlight skills mentioned in the job description first.
+4. Use the job description's wording for work and skills the resume already shows. Leave out keywords the resume does not support.
+5. List the candidate's skills that match the job description first.
 6. Do NOT invent new jobs, companies, or degrees — only reframe existing experience.
 7. Make sure the output is clean and free of any formatting artifacts.
 8. Make sure the output is in English, regardless of the input language.

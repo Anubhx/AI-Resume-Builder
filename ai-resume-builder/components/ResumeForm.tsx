@@ -1,115 +1,182 @@
 "use client";
-import { useState, ChangeEvent, FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import ErrorNote from "@/components/ErrorNote";
+import ResumeSheet from "@/components/ResumeSheet";
+import { store, useStored, type ResumeDraft } from "@/lib/browserStore";
+import { LIMITS } from "@/lib/limits";
+import { postJson } from "@/lib/postJson";
 
-interface FormData {
-  name: string;
-  email: string;
-  phone: string;
-  location: string;
-  summary: string;
-  experience: string;
-  education: string;
-  skills: string;
+const EMPTY: ResumeDraft = {
+  name: "",
+  email: "",
+  phone: "",
+  location: "",
+  summary: "",
+  experience: "",
+  education: "",
+  skills: "",
+};
+
+const CONTACT_FIELDS = [
+  { name: "name", label: "Full name", type: "text", autoComplete: "name", required: true },
+  { name: "email", label: "Email", type: "email", autoComplete: "email", required: false },
+  { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", required: false },
+  { name: "location", label: "Location", type: "text", autoComplete: "address-level2", required: false },
+] as const;
+
+const NOTE_FIELDS = [
+  {
+    name: "experience",
+    label: "Work experience",
+    hint: "Job, company and dates, then what you did. Rough notes are fine.",
+    placeholder: "Support engineer, Fernway Software, 2021 to now\n- answer billing and login tickets\n- wrote the help docs",
+    rows: 9,
+    max: LIMITS.experience,
+    required: true,
+  },
+  {
+    name: "education",
+    label: "Education",
+    placeholder: "BSc Computer Science, Pune University, 2020",
+    rows: 2,
+    max: LIMITS.longField,
+    required: false,
+  },
+  {
+    name: "skills",
+    label: "Skills",
+    placeholder: "Python, SQL, Zendesk",
+    rows: 2,
+    max: LIMITS.longField,
+    required: false,
+  },
+  {
+    name: "summary",
+    label: "Summary",
+    hint: "Leave this empty and we’ll write one from your experience.",
+    placeholder: "",
+    rows: 3,
+    max: LIMITS.longField,
+    required: false,
+  },
+] as const;
+
+function draftToText(draft: ResumeDraft) {
+  const contact = [draft.email, draft.phone, draft.location].filter(Boolean).join(" | ");
+  const section = (title: string, body: string) => body.trim() && `${title}\n${body}`;
+
+  return [
+    draft.name || "Your name",
+    contact || "Email | Phone | Location",
+    section("SUMMARY", draft.summary),
+    section("EXPERIENCE", draft.experience),
+    section("EDUCATION", draft.education),
+    section("SKILLS", draft.skills),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
-interface ResumeFormProps {
-  onResumeGenerated: (text: string) => void;
+export default function ResumeForm({ userId }: { userId: string }) {
+  const savedDraft = useStored("draft", userId);
+  return (
+    <DraftForm
+      key={savedDraft === undefined ? "loading" : "ready"}
+      userId={userId}
+      initialDraft={savedDraft ?? EMPTY}
+    />
+  );
 }
 
-export default function ResumeForm({ onResumeGenerated }: ResumeFormProps) {
-  const [formData, setFormData] = useState<FormData>({
-    name: "", email: "", phone: "", location: "",
-    summary: "", experience: "", education: "", skills: "",
-  });
+function DraftForm({ userId, initialDraft }: { userId: string; initialDraft: ResumeDraft }) {
+  const [draft, setDraft] = useState(initialDraft);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const next = { ...draft, [event.target.name]: event.target.value };
+    setDraft(next);
+    store("draft", userId, next);
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     setError("");
-    if (!formData.name.trim() || !formData.experience.trim()) {
-      setError("Name and Experience are required.");
-      return;
-    }
     setLoading(true);
     try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error || "Something went wrong."); return; }
-      if (!data.resumeText) { setError("No resume returned from AI."); return; }
-      onResumeGenerated(data.resumeText);
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
+      const { resumeText } = await postJson<{ resumeText: string }>("/api/generate", draft);
+      store("resume", userId, { text: resumeText, type: "generated" });
+      router.push("/result");
+    } catch (failure) {
+      setError((failure as Error).message);
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {(["name", "email", "phone", "location"] as const).map((field) => (
-          <div key={field}>
-            <label className="block text-sm font-medium text-slate-300 mb-1 capitalize">
-              {field === "name" ? "Full Name *" : field.charAt(0).toUpperCase() + field.slice(1)}
-            </label>
-            <input
-              type="text"
-              name={field}
-              value={formData[field]}
+    <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+          {CONTACT_FIELDS.map(({ name, label, ...input }) => (
+            <div key={name}>
+              <FieldLabel name={name} label={label} required={input.required} />
+              <input
+                id={name}
+                name={name}
+                value={draft[name]}
+                onChange={handleChange}
+                maxLength={LIMITS.shortField}
+                className="field"
+                {...input}
+              />
+            </div>
+          ))}
+        </div>
+
+        {NOTE_FIELDS.map((field) => (
+          <div key={field.name}>
+            <FieldLabel name={field.name} label={field.label} required={field.required} />
+            {"hint" in field && (
+              <p id={`${field.name}-hint`} className="mb-2 text-soft">
+                {field.hint}
+              </p>
+            )}
+            <textarea
+              id={field.name}
+              name={field.name}
+              value={draft[field.name]}
               onChange={handleChange}
-              className="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-500 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              placeholder={field.placeholder}
+              rows={field.rows}
+              maxLength={field.max}
+              required={field.required}
+              aria-describedby={"hint" in field ? `${field.name}-hint` : undefined}
+              className="field resize-y"
             />
           </div>
         ))}
-      </div>
 
-      {([
-        { name: "summary", label: "Professional Summary", rows: 3, placeholder: "Brief overview of your background..." },
-        { name: "experience", label: "Work Experience *", rows: 7, placeholder: "Software Engineer at Stripe (2021–2024)\n- Built payment APIs\n- Led team of 4" },
-        { name: "education", label: "Education", rows: 3, placeholder: "B.S. Computer Science, MIT, 2020" },
-        { name: "skills", label: "Skills", rows: 3, placeholder: "JavaScript, React, Node.js, Python..." },
-      ] as const).map((field) => (
-        <div key={field.name}>
-          <label className="block text-sm font-medium text-slate-300 mb-1">{field.label}</label>
-          <textarea
-            name={field.name}
-            value={formData[field.name]}
-            onChange={handleChange}
-            placeholder={field.placeholder}
-            rows={field.rows}
-            className="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-500 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition resize-none"
-          />
-        </div>
-      ))}
+        {error && <ErrorNote>{error}</ErrorNote>}
 
-      {error && (
-        <p className="text-red-400 text-sm bg-red-900/20 border border-red-800 rounded-lg px-4 py-2">{error}</p>
-      )}
+        <button type="submit" disabled={loading} className="button w-full sm:w-auto">
+          {loading ? "Writing your resume…" : "Write my resume"}
+        </button>
+      </form>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2 text-sm"
-      >
-        {loading ? (
-          <>
-            <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-            </svg>
-            Generating your resume...
-          </>
-        ) : "✨ Generate Resume"}
-      </button>
-    </form>
+      <aside aria-label="Your notes on a page" className="sticky top-6 hidden bg-marker p-6 lg:block">
+        <ResumeSheet resumeText={draftToText(draft)} className="aspect-[210/297] overflow-hidden" />
+        <p className="mt-4 font-semibold">Your notes, before the rewrite</p>
+      </aside>
+    </div>
+  );
+}
+
+function FieldLabel({ name, label, required }: { name: string; label: string; required: boolean }) {
+  return (
+    <label htmlFor={name} className="mb-1 block font-semibold">
+      {label} {!required && <span className="font-normal text-soft">(optional)</span>}
+    </label>
   );
 }

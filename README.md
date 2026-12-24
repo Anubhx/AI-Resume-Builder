@@ -4,6 +4,35 @@
 
 🔗 **Live Demo:** [orbitresume.vercel.app](https://orbitresume.vercel.app)
 
+<p align="center">
+  <img src="docs/media/orbit-tour.gif" alt="OrbitResume tour: the landing page, the three ways to start, typing rough notes and the finished resume" width="100%" />
+</p>
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/media/bento/write-from-notes.gif" alt="Typing rough work notes and getting a finished one-page resume" width="100%" />
+      <br /><strong>Write from notes</strong><br />Type what you did. Your notes show up on a page as you go.
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/media/bento/improve-a-pdf.gif" alt="Dropping an old resume PDF and getting a rewritten resume" width="100%" />
+      <br /><strong>Improve an old PDF</strong><br />Drop the file in and get cleaner wording back.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/media/bento/match-a-job.gif" alt="Pasting a job posting and getting a resume matched to it" width="100%" />
+      <br /><strong>Match a job</strong><br />Paste a posting. The most relevant work moves up.
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/media/bento/saved-resumes.gif" alt="Opening a saved resume from the list and exporting it as a PDF" width="100%" />
+      <br /><strong>Keep every version</strong><br />Open any saved resume and export it as a PDF.
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>Recorded with a made-up person and sample AI replies, not live Gemini output.</sub></p>
+
 ---
 
 ## What It Does

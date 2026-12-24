@@ -35,6 +35,12 @@
 
 ---
 
+## Launch video
+
+[![OrbitResume launch video. Opens the portfolio page with the player.](docs/brag.jpg)](https://anubhx.runs-on.dev/#/works/orbitresume)
+
+Watch it on [my portfolio](https://anubhx.runs-on.dev/#/works/orbitresume) or download [docs/brag.mp4](docs/brag.mp4). About 20 seconds, with sound.
+
 ## What It Does
 
 OrbitResume is a full-stack AI-powered resume builder that helps job seekers create professional, ATS-optimized resumes in seconds.
